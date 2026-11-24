@@ -239,7 +239,7 @@ namespace Unity.PolySpatial.XR.Internals
                 m_RightHand.m_IsTracked = false;
             }
 
-            HostCommandHelper.OnXRHandTrackingEvent(isLeftHand ? PolySpatialHandID.Left : PolySpatialHandID.Right,
+            HostCommandHelper.ReportXRHandTrackingEvent(isLeftHand ? PolySpatialHandID.Left : PolySpatialHandID.Right,
                 PolySpatialXRHandTrackingEvent.Lost);
         }
 
@@ -256,7 +256,7 @@ namespace Unity.PolySpatial.XR.Internals
                 m_RightHand.m_IsTracked = true;
             }
 
-            HostCommandHelper.OnXRHandTrackingEvent(isLeftHand ? PolySpatialHandID.Left : PolySpatialHandID.Right,
+            HostCommandHelper.ReportXRHandTrackingEvent(isLeftHand ? PolySpatialHandID.Left : PolySpatialHandID.Right,
                 PolySpatialXRHandTrackingEvent.Acquired);
         }
 
@@ -280,10 +280,10 @@ namespace Unity.PolySpatial.XR.Internals
             m_LastAppFrameNumber = 0;
 
             if (m_LeftHand.m_IsTracked)
-                HostCommandHelper.OnXRHandTrackingEvent(PolySpatialHandID.Left, PolySpatialXRHandTrackingEvent.Acquired);
+                HostCommandHelper.ReportXRHandTrackingEvent(PolySpatialHandID.Left, PolySpatialXRHandTrackingEvent.Acquired);
 
             if (m_RightHand.m_IsTracked)
-                HostCommandHelper.OnXRHandTrackingEvent(PolySpatialHandID.Right, PolySpatialXRHandTrackingEvent.Acquired);
+                HostCommandHelper.ReportXRHandTrackingEvent(PolySpatialHandID.Right, PolySpatialXRHandTrackingEvent.Acquired);
         }
 
         public void Dispose()

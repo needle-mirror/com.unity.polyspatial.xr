@@ -140,12 +140,12 @@ namespace Unity.PolySpatial.XR.Internals
                     ARImageTracker.AddTrackedImage(image);
                     break;
                 }
-                case PolySpatialCommand.XRPlaneSubsystemStart:
+                case PolySpatialCommand.StartXRPlaneSubsystem:
                 {
                     ARPlaneTracker.Start();
                     break;
                 }
-                case PolySpatialCommand.XRPlaneSubsystemStop:
+                case PolySpatialCommand.StopXRPlaneSubsystem:
                 {
                     ARPlaneTracker.Stop();
                     break;

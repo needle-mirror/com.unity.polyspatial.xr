@@ -56,7 +56,7 @@ namespace Unity.PolySpatial.XR.Internals
 
             if (trackedImageArray.images.Count > 0)
             {
-                HostCommandHelper.UpdateARTrackedImage(trackedImageArray);
+                HostCommandHelper.UpdateARTrackedImages(trackedImageArray);
                 trackedImageArray.images.Clear();
             }
         }

@@ -90,7 +90,7 @@ namespace Unity.PolySpatial.Shell.InputDevices
         {
             var type = PolySpatialInputType.Pointer;
             PolySpatialCore.CommandHandlerGraph.MulticastHostHandler?.HostCommand(
-                PolySpatialHostCommand.InputEvent.ToHeader(m_ConnectionID), &type, events.AsSpan());
+                PolySpatialHostCommand.ReportInputEvents.ToHeader(m_ConnectionID), &type, events.AsReadOnlySpan());
         }
 
         NativeArray<PolySpatialPointerEvent> ConstructEvents(PolySpatialPointerEvent pointerEvent)

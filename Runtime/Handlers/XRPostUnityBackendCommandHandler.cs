@@ -19,7 +19,7 @@ namespace Unity.PolySpatial.XR.Internals
         {
             switch (cmdHeader.Command)
             {
-                case PolySpatialCommand.CreateOrUpdateCollider:
+                case PolySpatialCommand.CreateOrUpdateColliders:
                 {
                     var viewSubgraph = m_UnityBackend.SceneGraph.GetViewSubgraph(cmdHeader.viewSubgraphIndex);
                     foreach (var change in PolySpatialArgs.ExtractChangeListFromArgs<PolySpatialColliderData>(argCount, argValues, argSizes))
@@ -36,7 +36,7 @@ namespace Unity.PolySpatial.XR.Internals
                     }
                     break;
                 }
-                case PolySpatialCommand.CreateOrUpdateCanvasRenderer:
+                case PolySpatialCommand.CreateOrUpdateCanvasRenderers:
                 {
                     var viewSubgraph = m_UnityBackend.SceneGraph.GetViewSubgraph(cmdHeader.viewSubgraphIndex);
                     foreach (var change in PolySpatialArgs.ExtractChangeListSerializedFromArgs<PolySpatialCanvasRendererData>(argCount, argValues, argSizes))
@@ -56,7 +56,7 @@ namespace Unity.PolySpatial.XR.Internals
                     }
                     break;
                 }
-                case PolySpatialCommand.CreateOrUpdateUIGraphic:
+                case PolySpatialCommand.CreateOrUpdateUIGraphics:
                 {
                     var viewSubgraph = m_UnityBackend.SceneGraph.GetViewSubgraph(cmdHeader.viewSubgraphIndex);
                     foreach (var change in PolySpatialArgs.ExtractChangeListFromArgs<PolySpatialUIGraphicData>(argCount, argValues, argSizes))

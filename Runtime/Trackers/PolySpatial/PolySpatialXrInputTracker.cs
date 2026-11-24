@@ -159,8 +159,13 @@ namespace Unity.PolySpatial.XR.Internals
         {
             get
             {
-                return m_MappedDevices.Select(kvp => kvp.Value.xrDeviceType == XRDeviceType.Hmd)
-                    .Any();
+                foreach (var mappedDevice in m_MappedDevices.Values)
+                {
+                    if (mappedDevice.xrDeviceType == XRDeviceType.Hmd)
+                        return true;
+                }
+
+                return false;
             }
         }
 

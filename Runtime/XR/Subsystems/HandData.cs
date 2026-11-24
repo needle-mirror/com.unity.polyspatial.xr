@@ -6,7 +6,6 @@
 #if USE_XR_INPUT && INCLUDE_UNITY_XR_HANDS
 
 using System.Collections.Generic;
-using System.Linq;
 using Unity.Collections;
 using Unity.PolySpatial.Internals;
 using UnityEngine;
@@ -108,8 +107,6 @@ namespace Unity.PolySpatial.XR.Internals.Subsystems
                 var updatedPoses = handData.updatedPoses;
                 if (updatedPoses != null)
                 {
-                    var poses = updatedPoses.ToList();
-
 #if INCLUDE_UNITY_XR_VISIONOS && UNITY_VISIONOS
                     var length = XRHandJointID.EndMarker + VisionOSHandExtensions.NumVisionOSJoints;
 #else
@@ -118,7 +115,7 @@ namespace Unity.PolySpatial.XR.Internals.Subsystems
 
                     for (var jointID = XRHandJointID.BeginMarker; jointID < length; ++jointID)
                     {
-                        var poseData = poses[jointID.ToIndex()];
+                        var poseData = updatedPoses[jointID.ToIndex()];
                         SetJointData(jointID, poseData);
                     }
                 }

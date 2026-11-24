@@ -26,6 +26,7 @@ namespace Unity.PolySpatial.XR.Internals
 
         PolySpatialXRPlaneSubsystem m_PolySpatialXRPlaneSubsystem;
         List<PolySpatialXRPlaneSubsystem> m_PlaneSubsystems = new (1);
+        List<DiscoveredPlane> m_InitialPlanes = new ();
 
         PolySpatialXRImageTrackingSubsystem m_PolySpatialXRImageSubsystem;
         List<PolySpatialXRImageTrackingSubsystem> m_ImageTrackingSubsystems = new (1);
@@ -102,11 +103,7 @@ namespace Unity.PolySpatial.XR.Internals
                 case PolySpatialHostCommand.InitializeARPlanes:
                 {
                     PolySpatialArgs.ExtractArgs(argCount, argValues, argSizes, out PolySpatialARPlaneArray planes);
-                    InitARPlaneData(cmdHeader.connectionId);
-
-                    foreach (var plane in planes.planes)
-                        SetARPlaneData(plane);
-
+                    InitARPlaneData(cmdHeader.connectionId, planes);
                     break;
                 }
                 case PolySpatialHostCommand.UpdateARPlanes:
@@ -117,7 +114,7 @@ namespace Unity.PolySpatial.XR.Internals
 
                     break;
                 }
-                case PolySpatialHostCommand.UpdateARTrackedImage:
+                case PolySpatialHostCommand.UpdateARTrackedImages:
                 {
                     PolySpatialArgs.ExtractArgs(argCount, argValues, argSizes, out PolySpatialARTrackedImageArray images);
                     foreach (var image in images.images)
@@ -125,7 +122,7 @@ namespace Unity.PolySpatial.XR.Internals
 
                     break;
                 }
-                case PolySpatialHostCommand.OnXRHandTrackingEvent:
+                case PolySpatialHostCommand.ReportXRHandTrackingEvent:
                 {
                     PolySpatialArgs.ExtractArgs(argCount, argValues, argSizes, out PolySpatialHandID* handId,
                         out PolySpatialXRHandTrackingEvent* evt);
@@ -150,10 +147,10 @@ namespace Unity.PolySpatial.XR.Internals
                     UpdateHandLayout(updatedHandLayout);
                     break;
                 }
-                case PolySpatialHostCommand.SendXRMeshData:
+                case PolySpatialHostCommand.UpdateXRMeshData:
                 {
                     PolySpatialArgs.ExtractArgs(argCount, argValues, argSizes, out PolySpatialXRMeshesChanged meshData);
-                    SendXRMeshData(meshData);
+                    UpdateXRMeshData(meshData);
 
                     break;
                 }
@@ -169,7 +166,7 @@ namespace Unity.PolySpatial.XR.Internals
                 }
 
                 // InputCommandCategory
-                case PolySpatialHostCommand.InputEvent:
+                case PolySpatialHostCommand.ReportInputEvents:
                 {
                     PolySpatialArgs.ExtractInputEventArgs(argCount, argValues, argSizes,
                         out var type, out var eventCount, out var events);
@@ -227,12 +224,17 @@ namespace Unity.PolySpatial.XR.Internals
             }
         }
 
-        void InitARPlaneData(PolySpatialConnectionID connectionId)
+        void InitARPlaneData(PolySpatialConnectionID connectionId, PolySpatialARPlaneArray planes)
         {
             if (PolySpatialXRPlaneSubsystem == null)
                 return;
 
-            PolySpatialXRPlaneSubsystem.InitializeClient(connectionId);
+            m_InitialPlanes.Clear();
+            foreach (var plane in planes.planes)
+                m_InitialPlanes.Add(new DiscoveredPlane(plane));
+
+            PolySpatialXRPlaneSubsystem.InitializeClient(connectionId, m_InitialPlanes);
+            m_InitialPlanes.Clear();
         }
 
         void SetARPlaneData(PolySpatialARPlane arPlaneInfo)
@@ -277,7 +279,7 @@ namespace Unity.PolySpatial.XR.Internals
             }
         }
 
-        void SendXRMeshData(PolySpatialXRMeshesChanged meshData)
+        void UpdateXRMeshData(PolySpatialXRMeshesChanged meshData)
         {
             // Will be null while ending Play.  We want to discard any incoming mesh Data while we are exiting Play Mode.
             PolySpatialXRMeshSubsystemProcessor.instance?.ProcessMeshUpdates(meshData);

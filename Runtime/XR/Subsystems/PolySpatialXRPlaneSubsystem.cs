@@ -65,6 +65,7 @@ namespace Unity.PolySpatial.XR.Internals.Subsystems
             Dictionary<TrackableId, DiscoveredPlane> m_UpdatedPlanes = new(k_InitialPlanesCapacity);
             HashSet<TrackableId> m_RemovedPlanes = new(k_InitialPlanesCapacity);
             Dictionary<TrackableId, DiscoveredPlane> m_AllPlanes = new();
+            HashSet<TrackableId> m_InitializedPlaneIds = new();
 
             private PolySpatialConnectionID m_ConnectionID;
 
@@ -78,9 +79,29 @@ namespace Unity.PolySpatial.XR.Internals.Subsystems
                 DiscoveredPlane.DisposeAllVertices();
             }
 
-            public void InitializeClient(PolySpatialConnectionID connectionId)
+            // The host resends every plane as Created on each Start, but ARFoundation keeps ids across Stop/Start.
+            public void InitializeClient(PolySpatialConnectionID connectionId, List<DiscoveredPlane> planes)
             {
                 m_ConnectionID = connectionId;
+
+                m_AddedPlanes.Clear();
+                m_UpdatedPlanes.Clear();
+                m_RemovedPlanes.Clear();
+
+                m_InitializedPlaneIds.Clear();
+                foreach (var plane in planes)
+                {
+                    m_InitializedPlaneIds.Add(plane.trackableId);
+                    TryAddPlane(plane);
+                }
+
+                foreach (var trackableId in m_AllPlanes.Keys)
+                {
+                    if (!m_InitializedPlaneIds.Contains(trackableId))
+                        m_RemovedPlanes.Add(trackableId);
+                }
+
+                m_InitializedPlaneIds.Clear();
 
                 Logging.Log(LogCategory.XR, $"Plane Subsystem has initialized client with connectionId: {connectionId}");
             }
@@ -90,6 +111,14 @@ namespace Unity.PolySpatial.XR.Internals.Subsystems
             // to contain one event per trackableId.
             internal void TryAddPlane(DiscoveredPlane plane)
             {
+                // ARFoundation throws if an id it already tracks is added again
+                if (m_AllPlanes.ContainsKey(plane.trackableId))
+                {
+                    m_RemovedPlanes.Remove(plane.trackableId);
+                    m_UpdatedPlanes[plane.trackableId] = plane;
+                    return;
+                }
+
                 m_AddedPlanes[plane.trackableId] = plane;
                 m_UpdatedPlanes.Remove(plane.trackableId);
             }
@@ -185,14 +214,14 @@ namespace Unity.PolySpatial.XR.Internals.Subsystems
             {
                 // Notify P2D Host
                 if (PolySpatialRuntime.HasLocalSimulation)
-                    PolySpatialCore.UnitySimulation.NextHandler.Command(PolySpatialCommand.XRPlaneSubsystemStart);
+                    PolySpatialCore.UnitySimulation.NextHandler.Command(PolySpatialCommand.StartXRPlaneSubsystem);
             }
 
             public override void Stop()
             {
                 // Notify P2D Host
                 if (PolySpatialRuntime.HasLocalSimulation)
-                    PolySpatialCore.UnitySimulation.NextHandler.Command(PolySpatialCommand.XRPlaneSubsystemStop);
+                    PolySpatialCore.UnitySimulation.NextHandler.Command(PolySpatialCommand.StopXRPlaneSubsystem);
                 CleanUp();
             }
 
@@ -242,9 +271,9 @@ namespace Unity.PolySpatial.XR.Internals.Subsystems
             }
         }
 
-        internal void InitializeClient(PolySpatialConnectionID connectionId)
+        internal void InitializeClient(PolySpatialConnectionID connectionId, List<DiscoveredPlane> planes)
         {
-            PolySpatialProvider?.InitializeClient(connectionId);
+            PolySpatialProvider?.InitializeClient(connectionId, planes);
         }
 
         internal void TryAddPlane(DiscoveredPlane plane)

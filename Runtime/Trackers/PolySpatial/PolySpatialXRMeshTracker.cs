@@ -29,7 +29,7 @@ namespace Unity.PolySpatial.XR.Internals
         // This is invoked in `Update` from PolySpatialXRMeshManager where there is a change to the set of meshes that has been detected.
         void MeshManagerOnMeshesChanged(PolySpatialXRMeshesChanged meshChangeData)
         {
-            HostCommandHelper.SendXRMeshData(meshChangeData);
+            HostCommandHelper.UpdateXRMeshData(meshChangeData);
             foreach (var mesh in meshChangeData.addOrUpdatedArray)
             {
                 mesh.vertices.Value.Dispose();

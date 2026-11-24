@@ -7,10 +7,23 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
-## [3.4.1] - 2026-11-16
+## [3.5.0-exp.1] - 2026-11-24
+
+### Added
+
+### Changed
+
+### Deprecated
+
+### Removed
 
 ### Fixed
+- Fixed head pose updates being ignored over Play To Device when a controller, but no headset, was connected.
+- Fixed the XR Origin camera dropping to floor level in Play mode after upgrading from 3.0. The PolySpatial XR input subsystem now reports the Floor tracking origin mode only while a remote head-mounted device is connected through Play to Device.
 - Fixed compilation errors with AR Foundation 7.0, which renamed `BoundedPlane` to `XRPlane`.
+- Fixed an `InvalidOperationException` about a trackable already being in the list of trackables when AR plane detection restarts during a Play To Device session, such as when re-entering a scene that uses `ARPlaneManager`.
+
+### Security
 
 ## [3.3.1] - 2026-09-24
 
