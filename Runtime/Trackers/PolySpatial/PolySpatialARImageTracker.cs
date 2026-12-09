@@ -221,10 +221,24 @@ namespace Unity.PolySpatial.XR.Internals
             var cleanLibrary = ScriptableObject.CreateInstance<XRReferenceImageLibrary>();
 #if ARFOUNDATION_6_7_OR_NEWER
             // The command data is only valid for the duration of this call, so the library can't be built asynchronously.
-#pragma warning disable CS0618
-            var runtimeLibrary = m_TrackedImageManager.subsystem.CreateRuntimeLibrary(cleanLibrary);
-#pragma warning restore CS0618
-            if (!m_TrackedImageManager.TrySetReferenceLibrary(runtimeLibrary).IsSuccess())
+            var createLibraryAwaiter = m_TrackedImageManager.subsystem.TryCreateRuntimeLibraryAsync(cleanLibrary)
+                .GetAwaiter();
+            if (!createLibraryAwaiter.IsCompleted)
+            {
+                Logging.LogError(
+                    LogCategory.XR,
+                    "Host created the runtime reference image library asynchronously, which is not supported.");
+                return;
+            }
+
+            var createLibraryResult = createLibraryAwaiter.GetResult();
+            if (!createLibraryResult.status.IsSuccess())
+            {
+                Logging.LogError(LogCategory.XR, "Failed to create the runtime reference image library.");
+                return;
+            }
+
+            if (!m_TrackedImageManager.TrySetReferenceLibrary(createLibraryResult.value).IsSuccess())
             {
                 Logging.LogError(LogCategory.XR, "Failed to set the runtime reference image library.");
                 return;
